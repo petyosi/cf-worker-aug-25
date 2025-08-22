@@ -11,8 +11,22 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
-export default {
-	async fetch(request, env, ctx): Promise<Response> {
-		return new Response('Hello World!');
+import * as logfire from '@pydantic/logfire-api';
+import { instrument } from '@pydantic/logfire-cf-workers';
+
+const handler = {
+	async fetch(): Promise<Response> {
+		logfire.span('testing', {}, {}, () => {
+			logfire.info('Sending telemetry data');
+		});
+		return new Response('testing');
 	},
-} satisfies ExportedHandler<Env>;
+} satisfies ExportedHandler;
+
+export default instrument(handler, {
+	service: {
+		name: 'cloudflare-worker',
+		namespace: '',
+		version: '1.0.0',
+	},
+});
